@@ -508,62 +508,14 @@
             <strong>Что указать:</strong> контакты для связи, вопрос (чем конкретнее — тем лучше) и, если хочешь связать с натальной картой, — дату, время и место рождения.
           </div>
         </div>
-        <div class="form-card">
-          <div id="formContainer">
-            <h3>Заявка на разбор</h3>
-            <p class="sub">Поля со звёздочкой обязательны</p>
-            <form id="orderForm">
-              <div class="form-row">
-                <div class="field">
-                  <label for="name">Имя *</label>
-                  <input type="text" id="name" name="name" placeholder="Как к тебе обращаться" required>
-                </div>
-                <div class="field">
-                  <label for="phone">Телефон *</label>
-                  <input type="tel" id="phone" name="phone" placeholder="+7 (___) ___-__-__" required>
-                </div>
-              </div>
-              <div class="form-row">
-                <div class="field">
-                  <label for="contact">Email *</label>
-                  <input type="email" id="contact" name="contact" placeholder="ivan@mail.ru" required>
-                </div>
-                <div class="field">
-                  <label for="service">Услуга *</label>
-                  <select id="service" name="service" required>
-                    <option value="">— выбери услугу —</option>
-                    <option value="Одна клетка">Одна клетка · 990 ₽</option>
-                    <option value="Три клетки">Три клетки · 2 500 ₽</option>
-                    <option value="Полная сессия">Полная сессия · от 4 000 ₽</option>
-                    <option value="Натальная карта">Натальная карта · от 3 000 ₽</option>
-                    <option value="Не знаю, что выбрать">Не знаю, что выбрать — помогите</option>
-                  </select>
-                </div>
-              </div>
-              <div class="field">
-                <label for="question">Твой вопрос *</label>
-                <textarea id="question" name="question" placeholder="Например: «Стоит ли менять работу?» или «Что мешает в отношениях?»" required></textarea>
-              </div>
-              <div class="form-row">
-                <div class="field">
-                  <label for="birth">Дата рождения (необязательно)</label>
-                  <input type="date" id="birth" name="birth">
-                </div>
-                <div class="field">
-                  <label for="city">Город рождения (необязательно)</label>
-                  <input type="text" id="city" name="city" placeholder="Челябинск">
-                </div>
-              </div>
-              <button type="submit" class="btn btn-primary" id="submitBtn">Отправить заявку →</button>
-              <p class="form-note">Нажимая кнопку, ты соглашаешься с политикой конфиденциальности. Данные не передаются третьим лицам.</p>
-            </form>
-          </div>
-          <div class="form-success" id="formSuccess">
-            <div class="check">✓</div>
-            <h3>Заявка отправлена</h3>
-            <p>Наталья свяжется с тобой в ближайшее время по указанным контактам.</p>
-          </div>
-        </div>
+  <div style="background:#fff; border-radius:18px; padding:12px; box-shadow:0 10px 30px rgba(31,90,90,.15);">
+  <iframe src="https://forms.yandex.ru/u/6b27b4a995add5f47491b6ab/?iframe=1"
+          frameborder="0"
+          width="100%"
+          height="700"
+          style="border-radius:12px; display:block; max-width:100%;">
+  </iframe>
+</div>
       </div>
     </div>
   </section>
@@ -621,75 +573,6 @@ function preselectService(name){
     if(sel.options[i].value === name){ sel.selectedIndex = i; break; }
   }
 }
-
-const form = document.getElementById('orderForm');
-const submitBtn = document.getElementById('submitBtn');
-
-form.addEventListener('submit', async function(e){
-  e.preventDefault();
-
-  const name = document.getElementById('name').value.trim();
-  const phone = document.getElementById('phone').value.trim();
-  const contact = document.getElementById('contact').value.trim();
-  const service = document.getElementById('service').value;
-  const question = document.getElementById('question').value.trim();
-
-  if(!name || !phone || !contact || !service || !question){
-    alert('Заполни обязательные поля (со звёздочкой).');
-    return;
-  }
-
-  const order = {
-    name, phone, contact, service, question,
-    birth: document.getElementById('birth').value.trim(),
-    city: document.getElementById('city').value.trim(),
-    createdAt: new Date().toLocaleString('ru-RU')
-  };
-
-  try {
-    const arr = JSON.parse(localStorage.getItem(LS_KEY) || '[]');
-    arr.push(order);
-    localStorage.setItem(LS_KEY, JSON.stringify(arr));
-  } catch(err){}
-
-  submitBtn.disabled = true;
-  submitBtn.textContent = 'Отправляем...';
-
-  try {
-    const res = await fetch('https://formsubmit.co/ajax/' + FORM_EMAIL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({
-        _subject: 'Новая заявка с сайта Лила',
-        Имя: order.name,
-        Телефон: order.phone,
-        Email: order.contact,
-        Услуга: order.service,
-        Вопрос: order.question,
-        'Дата рождения': order.birth,
-        Город: order.city,
-        Получено: order.createdAt
-      })
-    });
-
-    const data = await res.json().catch(() => ({}));
-    if (data && (data.success === true || data.success === 'true')) {
-      showSuccess();
-    } else if (data && data.message && data.message.toLowerCase().includes('confirm')) {
-      showSuccess('Заявка отправлена. Владельцу сайта нужно подтвердить email — после этого все заявки будут приходить.');
-    } else {
-      showSuccess();
-    }
-  } catch(err) {
-    console.error('Ошибка отправки:', err);
-    alert('Не удалось отправить заявку. Попробуй ещё раз или напиши напрямую в Telegram @nkuk012.');
-  } finally {
-    submitBtn.disabled = false;
-    submitBtn.textContent = 'Отправить заявку →';
-  }
-});
-
-function showSuccess(text){
   document.getElementById('formContainer').style.display = 'none';
   const success = document.getElementById('formSuccess');
   if(text){
